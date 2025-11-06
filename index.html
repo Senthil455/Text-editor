@@ -13,10 +13,17 @@
         <button data-cmd="bold" title="Bold"><strong>B</strong></button>
         <button data-cmd="italic" title="Italic"><em>I</em></button>
         <button data-cmd="underline" title="Underline"><u>U</u></button>
+      <select id="fontSize">
+          <option value="3">Normal</option>
+          <option value="1">Small</option>
+          <option value="5">Large</option>
+        </select>
       </div>
     </header>
     <main id="editor">
-      <div id="editorContent" contenteditable="true"></div>
+      <div id="editorContent" contenteditable="true">
+        <p>Start typing here...</p>
+      </div>
     </main>
     <footer id="statusBar">
       <span id="wordCount">Words: 0</span>

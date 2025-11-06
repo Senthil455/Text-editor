@@ -8,6 +8,20 @@
 </head>
 <body>
   <div id="app">
+    <header id="toolbar">
+      <div class="toolbar-group">
+        <button data-cmd="bold" title="Bold"><strong>B</strong></button>
+        <button data-cmd="italic" title="Italic"><em>I</em></button>
+        <button data-cmd="underline" title="Underline"><u>U</u></button>
+      </div>
+    </header>
+    <main id="editor">
+      <div id="editorContent" contenteditable="true"></div>
+    </main>
+    <footer id="statusBar">
+      <span id="wordCount">Words: 0</span>
+      <span id="charCount">Chars: 0</span>
+    </footer>
   </div>
   <script src="script.js"></script>
 </body>

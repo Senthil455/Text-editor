@@ -21,3 +21,15 @@
 
 html, body { height: 100%; overflow: hidden; }
 body { font-family: var(--font-sans); background: var(--bg-primary); color: var(--text-primary); }
+
+#app { display: flex; flex-direction: column; height: 100vh; }
+
+#toolbar { display: flex; align-items: center; gap: 8px; padding: 4px 8px; height: var(--toolbar-height); background: var(--bg-toolbar); border-bottom: 1px solid var(--border-color); flex-shrink: 0; overflow-x: auto; }
+
+.toolbar-group { display: flex; align-items: center; gap: 2px; padding: 0 6px; border-right: 1px solid var(--border-color); }
+.toolbar-group:last-child { border-right: none; }
+
+#toolbar button { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 32px; padding: 4px 8px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-primary); font-size: 13px; cursor: pointer; transition: all 0.15s ease; }
+#toolbar button:hover { background: var(--bg-secondary); border-color: var(--border-color); }
+
+#toolbar select { height: 28px; padding: 2px 6px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; cursor: pointer; }

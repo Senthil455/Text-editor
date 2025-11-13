@@ -33,3 +33,10 @@ body { font-family: var(--font-sans); background: var(--bg-primary); color: var(
 #toolbar button:hover { background: var(--bg-secondary); border-color: var(--border-color); }
 
 #toolbar select { height: 28px; padding: 2px 6px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; cursor: pointer; }
+
+#editor { flex: 1; overflow: hidden; position: relative; }
+#editorContent { width: 100%; height: 100%; padding: 24px 32px; outline: none; overflow-y: auto; font-size: 16px; line-height: 1.6; font-family: var(--font-sans); }
+#editorContent:focus { background: var(--bg-primary); }
+#editorContent p { margin-bottom: 8px; }
+
+#statusBar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 16px; height: var(--status-height); background: var(--bg-secondary); border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }

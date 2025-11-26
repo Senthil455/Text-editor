@@ -34,6 +34,8 @@ body { font-family: var(--font-sans); background: var(--bg-primary); color: var(
 #toolbar button:active,
 #toolbar button.active { background: var(--border-color); border-color: var(--accent-color); }
 
+#toolbar input[type="color"] { width: 28px; height: 28px; padding: 2px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); cursor: pointer; }
+
 #toolbar select { height: 28px; padding: 2px 6px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-primary); color: var(--text-primary); font-size: 13px; cursor: pointer; }
 
 #editor { flex: 1; overflow: hidden; position: relative; }

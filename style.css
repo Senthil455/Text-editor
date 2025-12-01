@@ -44,3 +44,17 @@ body { font-family: var(--font-sans); background: var(--bg-primary); color: var(
 #editorContent p { margin-bottom: 8px; }
 
 #statusBar { display: flex; align-items: center; justify-content: flex-end; gap: 16px; padding: 0 16px; height: var(--status-height); background: var(--bg-secondary); border-top: 1px solid var(--border-color); font-size: 12px; color: var(--text-secondary); flex-shrink: 0; }
+
+[data-theme="dark"] {
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #252526;
+  --bg-toolbar: #333333;
+  --text-primary: #d4d4d4;
+  --text-secondary: #999999;
+  --border-color: #555555;
+  --accent-color: #569cd6;
+  --accent-hover: #4ea1e0;
+}
+
+body { transition: background-color 0.3s ease, color 0.3s ease; }
+#toolbar, #editorContent, #statusBar { transition: background-color 0.3s ease; }

@@ -1,27 +1,95 @@
 (function () {
-  'use strict';
-  const STORAGE_KEY = 'texteditor_content';
-  const THEME_KEY = 'texteditor_theme';
-  const editor = document.getElementById('editorContent');
-  const wordCountEl = document.getElementById('wordCount');
-  const charCountEl = document.getElementById('charCount');
-  function updateCounts() { const text = editor.innerText || ''; const words = text.trim() ? text.trim().split(/\s+/).length : 0; const chars = text.length; wordCountEl.textContent = 'Words: ' + words; charCountEl.textContent = 'Chars: ' + chars; }
-  function saveContent() { try { localStorage.setItem(STORAGE_KEY, editor.innerHTML); } catch (e) { console.warn('Auto-save failed:', e); } }
-  function loadContent() { try { const saved = localStorage.getItem(STORAGE_KEY); if (saved) editor.innerHTML = saved; } catch (e) { console.warn('Failed to load content:', e); } }
-  function setTheme(dark) { if (dark) { document.documentElement.setAttribute('data-theme', 'dark'); localStorage.setItem(THEME_KEY, 'dark'); } else { document.documentElement.removeAttribute('data-theme'); localStorage.setItem(THEME_KEY, 'light'); } }
-  function exportAsText() { const text = editor.innerText || ''; const firstLine = text.split('\n')[0] || 'document'; const safeName = firstLine.substring(0, 30).replace(/[^a-zA-Z0-9 _-]/g, '').trim() || 'document'; const blob = new Blob([text], { type: 'text/plain' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = safeName + '.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); }
-  function execCommand(cmd, value) { document.execCommand(cmd, false, value || null); editor.focus(); updateCounts(); saveContent(); }
-  document.addEventListener('DOMContentLoaded', function () {
-    loadContent();
-    const toolbar = document.getElementById('toolbar');
-    toolbar.addEventListener('click', function (e) {
-      const btn = e.target.closest('button'); if (!btn) return;
-      if (btn.id === 'darkModeToggle') { setTheme(document.documentElement.getAttribute('data-theme') !== 'dark'); return; }
-      if (btn.id === 'exportBtn') { exportAsText(); return; }
-      execCommand(btn.dataset.cmd, btn.dataset.value);
+  "use strict";
+  const STORAGE_KEY = "texteditor_content";
+  const THEME_KEY = "texteditor_theme";
+  const editor = document.getElementById("editorContent");
+  const wordCountEl = document.getElementById("wordCount");
+  const charCountEl = document.getElementById("charCount");
+  function updateCounts() {
+    const t = editor.innerText || "";
+    wordCountEl.textContent =
+      "Words: " + (t.trim() ? t.trim().split(/\s+/).length : 0);
+    charCountEl.textContent = "Chars: " + t.length;
+  }
+  function saveContent() {
+    try {
+      localStorage.setItem(STORAGE_KEY, editor.innerHTML);
+    } catch (e) {
+      console.warn("Auto-save failed:", e);
+    }
+  }
+  function loadContent() {
+    try {
+      const s = localStorage.getItem(STORAGE_KEY);
+      if (s) editor.innerHTML = s;
+    } catch (e) {
+      console.warn("Failed to load content:", e);
+    }
+  }
+  function setTheme(d) {
+    if (d) {
+      document.documentElement.setAttribute("data-theme", "dark");
+      localStorage.setItem(THEME_KEY, "dark");
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+      localStorage.setItem(THEME_KEY, "light");
+    }
+  }
+  function exportAsText() {
+    const t = editor.innerText || "";
+    const f =
+      (t.split("\n")[0] || "doc")
+        .substring(0, 30)
+        .replace(/[^a-zA-Z0-9 _-]/g, "")
+        .trim() || "doc";
+    const b = new Blob([t], { type: "text/plain" });
+    const u = URL.createObjectURL(b);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = f + ".txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(u);
+  }
+  function execCommand(c, v) {
+    document.execCommand(c, false, v || null);
+    editor.focus();
+    updateCounts();
+    saveContent();
+  }
+  function initToolbar() {
+    const t = document.getElementById("toolbar");
+    t.addEventListener("click", function (e) {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.id === "darkModeToggle") {
+        setTheme(
+          document.documentElement.getAttribute("data-theme") !== "dark",
+        );
+        return;
+      }
+      if (b.id === "exportBtn") {
+        exportAsText();
+        return;
+      }
+      execCommand(b.dataset.cmd, b.dataset.value);
     });
-    toolbar.addEventListener('change', function (e) { const el = e.target; if (el.id === 'fontSize') execCommand('fontSize', el.value); else if (el.id === 'fontName') execCommand('fontName', el.value); else if (el.id === 'textColor') execCommand('foreColor', el.value); else if (el.id === 'bgColor') execCommand('hiliteColor', el.value); });
-    editor.addEventListener('input', function () { updateCounts(); saveContent(); });
+    t.addEventListener("change", function (e) {
+      const el = e.target;
+      if (el.id === "fontSize") execCommand("fontSize", el.value);
+      else if (el.id === "fontName") execCommand("fontName", el.value);
+      else if (el.id === "textColor") execCommand("foreColor", el.value);
+      else if (el.id === "bgColor") execCommand("hiliteColor", el.value);
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function () {
+    loadContent();
+    initToolbar();
+    editor.addEventListener("input", function () {
+      updateCounts();
+      saveContent();
+    });
     updateCounts();
   });
 })();

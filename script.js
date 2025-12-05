@@ -3,6 +3,17 @@
   const STORAGE_KEY = "texteditor_content";
   const THEME_KEY = "texteditor_theme";
   const editor = document.getElementById("editorContent");
+  let saveTimeout = null;
+  function debounce(fn, delay) {
+    return function () {
+      const ctx = this;
+      const a = arguments;
+      clearTimeout(saveTimeout);
+      saveTimeout = setTimeout(function () {
+        fn.apply(ctx, a);
+      }, delay);
+    };
+  }
   const wordCountEl = document.getElementById("wordCount");
   const charCountEl = document.getElementById("charCount");
   function updateCounts() {
@@ -86,10 +97,11 @@
   document.addEventListener("DOMContentLoaded", function () {
     loadContent();
     initToolbar();
-    editor.addEventListener("input", function () {
+    const ds = debounce(function () {
       updateCounts();
       saveContent();
-    });
+    }, 500);
+    editor.addEventListener("input", ds);
     updateCounts();
   });
 })();

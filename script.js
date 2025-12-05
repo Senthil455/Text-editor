@@ -6,11 +6,11 @@
   let saveTimeout = null;
   function debounce(fn, delay) {
     return function () {
-      const ctx = this;
-      const a = arguments;
+      const context = this;
+      const args = arguments;
       clearTimeout(saveTimeout);
       saveTimeout = setTimeout(function () {
-        fn.apply(ctx, a);
+        fn.apply(context, args);
       }, delay);
     };
   }
@@ -46,6 +46,10 @@
       localStorage.setItem(THEME_KEY, "light");
     }
   }
+  function loadTheme() {
+    const s = localStorage.getItem(THEME_KEY);
+    if (s === "dark") setTheme(true);
+  }
   function exportAsText() {
     const t = editor.innerText || "";
     const f =
@@ -68,6 +72,24 @@
     editor.focus();
     updateCounts();
     saveContent();
+  }
+  const shortcuts = {
+    b: "bold",
+    i: "italic",
+    u: "underline",
+    s: "strikeThrough",
+    1: { cmd: "heading", value: "h1" },
+    2: { cmd: "heading", value: "h2" },
+    3: { cmd: "heading", value: "h3" },
+  };
+  function handleShortcut(e) {
+    if (!e.ctrlKey && !e.metaKey) return;
+    const k = e.key.toLowerCase();
+    const a = shortcuts[k];
+    if (!a) return;
+    e.preventDefault();
+    if (typeof a === "object") execCommand(a.cmd, a.value);
+    else execCommand(a);
   }
   function initToolbar() {
     const t = document.getElementById("toolbar");
@@ -95,13 +117,15 @@
     });
   }
   document.addEventListener("DOMContentLoaded", function () {
+    loadTheme();
     loadContent();
     initToolbar();
-    const ds = debounce(function () {
+    const debouncedSave = debounce(function () {
       updateCounts();
       saveContent();
     }, 500);
-    editor.addEventListener("input", ds);
+    editor.addEventListener("input", debouncedSave);
+    editor.addEventListener("keydown", handleShortcut);
     updateCounts();
   });
 })();

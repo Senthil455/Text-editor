@@ -54,6 +54,19 @@
         <button id="findReplaceBtn" title="Find and Replace">⌖</button>
       </div>
     </header>
+    <aside id="findReplacePanel" class="hidden">
+      <div class="find-row">
+        <input type="text" id="findInput" placeholder="Find...">
+        <button id="findNextBtn">Next</button>
+        <button id="findPrevBtn">Prev</button>
+      </div>
+      <div class="replace-row">
+        <input type="text" id="replaceInput" placeholder="Replace with...">
+        <button id="replaceBtn">Replace</button>
+        <button id="replaceAllBtn">All</button>
+      </div>
+      <button id="findReplaceClose">&times;</button>
+    </aside>
     <main id="editor">
       <div id="editorContent" contenteditable="true">
         <p>Start typing here...</p>

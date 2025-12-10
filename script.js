@@ -6,11 +6,11 @@
   let saveTimeout = null;
   function debounce(fn, delay) {
     return function () {
-      const context = this;
-      const args = arguments;
+      const ctx = this;
+      const a = arguments;
       clearTimeout(saveTimeout);
       saveTimeout = setTimeout(function () {
-        fn.apply(context, args);
+        fn.apply(ctx, a);
       }, delay);
     };
   }
@@ -53,7 +53,7 @@
   function exportAsText() {
     const t = editor.innerText || "";
     const f =
-      (t.split("\n")[0] || "doc")
+      (t.split("\\n")[0] || "doc")
         .substring(0, 30)
         .replace(/[^a-zA-Z0-9 _-]/g, "")
         .trim() || "doc";
@@ -84,12 +84,131 @@
   };
   function handleShortcut(e) {
     if (!e.ctrlKey && !e.metaKey) return;
+    if (e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      toggleFindReplace();
+      return;
+    }
     const k = e.key.toLowerCase();
     const a = shortcuts[k];
     if (!a) return;
     e.preventDefault();
     if (typeof a === "object") execCommand(a.cmd, a.value);
     else execCommand(a);
+  }
+  let lastFindIndex = -1;
+  function findText(query, forward) {
+    if (!query || query.length === 0) return;
+    const text = editor.innerText || "";
+    if (forward) {
+      const idx = text.indexOf(query, lastFindIndex + 1);
+      if (idx !== -1) {
+        lastFindIndex = idx;
+        selectText(idx, query.length);
+      } else {
+        lastFindIndex = text.indexOf(query);
+        if (lastFindIndex !== -1) selectText(lastFindIndex, query.length);
+      }
+    } else {
+      const idx = text.lastIndexOf(query, lastFindIndex - 1);
+      if (idx !== -1) {
+        lastFindIndex = idx;
+        selectText(idx, query.length);
+      } else {
+        lastFindIndex = text.lastIndexOf(query);
+        if (lastFindIndex !== -1) selectText(lastFindIndex, query.length);
+      }
+    }
+  }
+  function selectText(start, len) {
+    const range = document.createRange();
+    const walker = document.createTreeWalker(
+      editor,
+      NodeFilter.SHOW_TEXT,
+      null,
+      false,
+    );
+    let node;
+    let off = 0;
+    while ((node = walker.nextNode())) {
+      const nl = node.textContent.length;
+      if (off + nl > start) {
+        const o = start - off;
+        range.setStart(node, o);
+        range.setEnd(node, Math.min(o + len, nl));
+        break;
+      }
+      off += nl;
+    }
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+  }
+  function replaceCurrent(query, replacement) {
+    if (!query || query.length === 0) return;
+    const sel = window.getSelection();
+    if (sel.rangeCount > 0) {
+      const r = sel.getRangeAt(0);
+      if (r.toString() === query) {
+        r.deleteContents();
+        r.insertNode(document.createTextNode(replacement));
+        lastFindIndex += replacement.length - query.length;
+        saveContent();
+      }
+    }
+  }
+  function replaceAll(query, replacement) {
+    if (!query || query.length === 0) return;
+    const text = editor.innerText || "";
+    if (text.indexOf(query) === -1) return;
+    const r = text.split(query).join(replacement);
+    editor.innerHTML = "<p>" + r.split("\\n").join("</p><p>") + "</p>";
+    saveContent();
+    updateCounts();
+  }
+  function toggleFindReplace() {
+    const p = document.getElementById("findReplacePanel");
+    p.classList.toggle("hidden");
+    if (!p.classList.contains("hidden")) {
+      document.getElementById("findInput").focus();
+      document.getElementById("findInput").select();
+    }
+  }
+  function initFindReplace() {
+    const fi = document.getElementById("findInput");
+    const ri = document.getElementById("replaceInput");
+    document
+      .getElementById("findReplaceBtn")
+      .addEventListener("click", toggleFindReplace);
+    document
+      .getElementById("findReplaceClose")
+      .addEventListener("click", toggleFindReplace);
+    document
+      .getElementById("findNextBtn")
+      .addEventListener("click", function () {
+        findText(fi.value, true);
+      });
+    document
+      .getElementById("findPrevBtn")
+      .addEventListener("click", function () {
+        findText(fi.value, false);
+      });
+    document
+      .getElementById("replaceBtn")
+      .addEventListener("click", function () {
+        replaceCurrent(fi.value, ri.value);
+      });
+    document
+      .getElementById("replaceAllBtn")
+      .addEventListener("click", function () {
+        replaceAll(fi.value, ri.value);
+      });
+    fi.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        findText(fi.value, true);
+      }
+    });
   }
   function initToolbar() {
     const t = document.getElementById("toolbar");
@@ -120,11 +239,12 @@
     loadTheme();
     loadContent();
     initToolbar();
-    const debouncedSave = debounce(function () {
+    initFindReplace();
+    const ds = debounce(function () {
       updateCounts();
       saveContent();
     }, 500);
-    editor.addEventListener("input", debouncedSave);
+    editor.addEventListener("input", ds);
     editor.addEventListener("keydown", handleShortcut);
     updateCounts();
   });

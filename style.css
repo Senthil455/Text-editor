@@ -58,3 +58,13 @@ body { font-family: var(--font-sans); background: var(--bg-primary); color: var(
 
 body { transition: background-color 0.3s ease, color 0.3s ease; }
 #toolbar, #editorContent, #statusBar { transition: background-color 0.3s ease; }
+
+#findReplacePanel { position: absolute; top: var(--toolbar-height); right: 16px; width: 340px; padding: 12px; background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); z-index: 100; }
+#findReplacePanel.hidden { display: none; }
+.find-row, .replace-row { display: flex; gap: 4px; margin-bottom: 6px; }
+#findReplacePanel input[type="text"] { flex: 1; height: 30px; padding: 4px 8px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-secondary); color: var(--text-primary); font-size: 13px; outline: none; }
+#findReplacePanel input[type="text"]:focus { border-color: var(--accent-color); }
+#findReplacePanel button { height: 30px; padding: 4px 10px; border: 1px solid var(--border-color); border-radius: 4px; background: var(--bg-secondary); color: var(--text-primary); font-size: 12px; cursor: pointer; white-space: nowrap; }
+#findReplacePanel button:hover { background: var(--bg-toolbar); }
+#findReplaceClose { position: absolute; top: 4px; right: 4px; width: 24px; height: 24px; padding: 0; border: none; background: transparent; font-size: 16px; cursor: pointer; line-height: 1; }
+#app { position: relative; }

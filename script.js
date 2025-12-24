@@ -2,7 +2,12 @@
   "use strict";
   const STORAGE_KEY = "texteditor_content";
   const THEME_KEY = "texteditor_theme";
+  const TABS_KEY = "texteditor_tabs";
   const editor = document.getElementById("editorContent");
+  const tabBar = document.getElementById("tabBar");
+  const newTabBtn = document.getElementById("newTabBtn");
+  let documents = [{ name: "Untitled-1", content: "" }];
+  let activeIndex = 0;
   let saveTimeout = null;
   function debounce(fn, delay) {
     return function () {
@@ -22,9 +27,52 @@
       "Words: " + (t.trim() ? t.trim().split(/\s+/).length : 0);
     charCountEl.textContent = "Chars: " + t.length;
   }
+  function saveDocuments() {
+    try {
+      localStorage.setItem(TABS_KEY, JSON.stringify(documents));
+    } catch (e) {}
+  }
+  function switchTab(index) {
+    documents[activeIndex].content = editor.innerHTML;
+    activeIndex = index;
+    editor.innerHTML = documents[index].content || "<p></p>";
+    renderTabs();
+    updateCounts();
+  }
+  function addTab() {
+    documents.push({
+      name: "Untitled-" + (documents.length + 1),
+      content: "<p></p>",
+    });
+    switchTab(documents.length - 1);
+  }
+  function renderTabs() {
+    var h = "";
+    for (var i = 0; i < documents.length; i++) {
+      h +=
+        '<div class="tab' +
+        (i === activeIndex ? " active" : "") +
+        '" data-index="' +
+        i +
+        '">' +
+        documents[i].name +
+        "</div>";
+    }
+    var et = tabBar.querySelectorAll(".tab");
+    et.forEach(function (t) {
+      t.remove();
+    });
+    var tmp = document.createElement("div");
+    tmp.innerHTML = h;
+    while (tmp.firstChild) {
+      tabBar.insertBefore(tmp.firstChild, newTabBtn);
+    }
+  }
   function saveContent() {
+    documents[activeIndex].content = editor.innerHTML;
     try {
       localStorage.setItem(STORAGE_KEY, editor.innerHTML);
+      saveDocuments();
     } catch (e) {
       console.warn("Auto-save failed:", e);
     }
@@ -121,48 +169,48 @@
     }
   }
   function selectText(start, len) {
-    const range = document.createRange();
-    const walker = document.createTreeWalker(
+    const r = document.createRange();
+    const w = document.createTreeWalker(
       editor,
       NodeFilter.SHOW_TEXT,
       null,
       false,
     );
-    let node;
-    let off = 0;
-    while ((node = walker.nextNode())) {
-      const nl = node.textContent.length;
-      if (off + nl > start) {
-        const o = start - off;
-        range.setStart(node, o);
-        range.setEnd(node, Math.min(o + len, nl));
+    let n;
+    let o = 0;
+    while ((n = w.nextNode())) {
+      const nl = n.textContent.length;
+      if (o + nl > start) {
+        const s = start - o;
+        r.setStart(n, s);
+        r.setEnd(n, Math.min(s + len, nl));
         break;
       }
-      off += nl;
+      o += nl;
     }
     const sel = window.getSelection();
     sel.removeAllRanges();
-    sel.addRange(range);
+    sel.addRange(r);
   }
-  function replaceCurrent(query, replacement) {
-    if (!query || query.length === 0) return;
+  function replaceCurrent(q, r) {
+    if (!q || q.length === 0) return;
     const sel = window.getSelection();
     if (sel.rangeCount > 0) {
-      const r = sel.getRangeAt(0);
-      if (r.toString() === query) {
-        r.deleteContents();
-        r.insertNode(document.createTextNode(replacement));
-        lastFindIndex += replacement.length - query.length;
+      const rn = sel.getRangeAt(0);
+      if (rn.toString() === q) {
+        rn.deleteContents();
+        rn.insertNode(document.createTextNode(r));
+        lastFindIndex += r.length - q.length;
         saveContent();
       }
     }
   }
-  function replaceAll(query, replacement) {
-    if (!query || query.length === 0) return;
+  function replaceAll(q, r) {
+    if (!q || q.length === 0) return;
     const text = editor.innerText || "";
-    if (text.indexOf(query) === -1) return;
-    const r = text.split(query).join(replacement);
-    editor.innerHTML = "<p>" + r.split("\\n").join("</p><p>") + "</p>";
+    if (text.indexOf(q) === -1) return;
+    editor.innerHTML =
+      "<p>" + text.split(q).join(r).split("\\n").join("</p><p>") + "</p>";
     saveContent();
     updateCounts();
   }
@@ -210,6 +258,16 @@
       }
     });
   }
+  function initTabs() {
+    tabBar.addEventListener("click", function (e) {
+      const tab = e.target.closest(".tab");
+      if (tab) {
+        const idx = parseInt(tab.dataset.index);
+        if (idx !== activeIndex) switchTab(idx);
+      }
+    });
+    newTabBtn.addEventListener("click", addTab);
+  }
   function initToolbar() {
     const t = document.getElementById("toolbar");
     t.addEventListener("click", function (e) {
@@ -238,6 +296,7 @@
   document.addEventListener("DOMContentLoaded", function () {
     loadTheme();
     loadContent();
+    initTabs();
     initToolbar();
     initFindReplace();
     const ds = debounce(function () {
